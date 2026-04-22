@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Poor in Literature — Victorian Age</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1009;
+    --parchment: #f5ecd7;
+    --aged: #e8d9b8;
+    --sepia: #8b6914;
+    --rust: #8b2500;
+    --gold: #c8962a;
+    --shadow: #2d1a07;
+    --fog: rgba(245,236,215,0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--shadow);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NEWSPAPER TEXTURE OVERLAY ── */
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.07'/%3E%3C/svg%3E");
+    opacity: .5;
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress-wrap {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--shadow);
+    border-bottom: 2px solid var(--gold);
+    padding: 6px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  #progress-bar-bg {
+    flex:1; height: 10px; background: #3a2210; border-radius: 5px; overflow:hidden;
+  }
+  #progress-bar {
+    height:100%; width:0%; background: linear-gradient(90deg, var(--sepia), var(--gold));
+    border-radius:5px; transition: width .5s ease;
+  }
+  #xp-display {
+    font-family:'IM Fell English', serif; color: var(--gold); font-size:.85rem; white-space:nowrap;
+  }
+  #badge-tray { display:flex; gap:6px; }
+  .badge { font-size:1.1rem; opacity:.3; transition: opacity .4s, transform .4s; }
+  .badge.earned { opacity:1; transform: scale(1.15); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% 30%, #3d1e00, #1a0a00);
+    display: flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding: 80px 24px 40px;
+    position:relative; overflow:hidden;
+  }
+  #hero .fog-strip {
+    position:absolute; bottom:0; left:0; right:0; height:120px;
+    background: linear-gradient(transparent, var(--shadow));
+  }
+  #hero h1 {
+    font-family:'IM Fell English', serif; font-size: clamp(2.4rem,7vw,5rem);
+    color: var(--parchment); line-height:1.1; letter-spacing:.02em;
+    text-shadow: 0 2px 30px rgba(200,150,42,.4);
+  }
+  #hero h1 em { color: var(--gold); font-style:italic; }
+  #hero p.sub {
+    margin-top:16px; color: #c8b490; font-size:1.05rem; max-width:540px;
+    font-style:italic;
+  }
+  .btn-start {
+    margin-top:36px; padding: 14px 38px;
+    background: transparent; border: 2px solid var(--gold); color: var(--gold);
+    font-family:'IM Fell English', serif; font-size:1.1rem; cursor:pointer;
+    letter-spacing:.08em; text-transform:uppercase;
+    transition: background .25s, color .25s, box-shadow .25s;
+    position:relative; z-index:2;
+  }
+  .btn-start:hover { background: var(--gold); color: var(--shadow); box-shadow: 0 0 20px rgba(200,150,42,.5); }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    max-width: 860px; margin: 0 auto; padding: 70px 24px;
+    position: relative; z-index:1;
+  }
+  .section-title {
+    font-family:'IM Fell English', serif; font-size:1.9rem;
+    color: var(--gold); margin-bottom:28px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .section-title .icon { font-size:1.6rem; }
+
+  /* ── CHAPTER CARDS ── */
+  .chapter-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .chapter-card {
+    background: var(--parchment);
+    border: 2px solid #b89a60;
+    padding: 22px; cursor:pointer;
+    position:relative; overflow:hidden;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .chapter-card::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, rgba(200,150,42,.08), transparent);
+  }
+  .chapter-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .chapter-card h3 { font-family:'IM Fell English',serif; font-size:1.15rem; color:var(--rust); margin-bottom:8px; }
+  .chapter-card p { font-size:.85rem; color: #5a3e1b; line-height:1.55; }
+  .chapter-card .lock {
+    position:absolute; top:12px; right:12px; font-size:1.2rem;
+    opacity:.5;
+  }
+  .chapter-card.unlocked .lock { opacity:1; }
+  .chapter-card .xp-pill {
+    display:inline-block; margin-top:12px;
+    background: var(--sepia); color:#fff;
+    font-size:.72rem; padding:2px 9px; border-radius:20px; letter-spacing:.05em;
+  }
+
+  /* ── TIMELINE ── */
+  #timeline-section { background: #1e0e03; }
+  .timeline { position:relative; padding: 10px 0 10px 32px; }
+  .timeline::before {
+    content:''; position:absolute; left:12px; top:0; bottom:0;
+    width:2px; background: linear-gradient(var(--sepia), var(--gold), var(--sepia));
+  }
+  .t-item {
+    position:relative; margin-bottom:32px;
+    opacity:0; transform:translateX(-20px); transition: opacity .5s, transform .5s;
+  }
+  .t-item.visible { opacity:1; transform:none; }
+  .t-dot {
+    position:absolute; left:-38px; top:4px;
+    width:14px; height:14px; border-radius:50%;
+    background: var(--gold); border:2px solid var(--parchment);
+    box-shadow: 0 0 8px var(--gold);
+  }
+  .t-year { font-family:'IM Fell English',serif; color:var(--gold); font-size:1rem; }
+  .t-title { color:var(--parchment); font-size:1.05rem; margin:2px 0; }
+  .t-desc { color:#c8b490; font-size:.85rem; line-height:1.5; }
+
+  /* ── QUOTE MACHINE ── */
+  #quote-section { background: #120800; }
+  #quote-box {
+    background: var(--parchment); border: 3px double #b89a60;
+    padding: 32px 36px; position:relative; text-align:center;
+  }
+  #quote-box::before {
+    content:'"'; font-family:'IM Fell English',serif; font-size:6rem;
+    color: var(--gold); position:absolute; top:-20px; left:16px;
+    line-height:1; opacity:.35;
+  }
+  #quote-text {
+    font-family:'IM Fell English',serif; font-size:1.2rem; font-style:italic;
+    color:var(--ink); line-height:1.7; min-height:80px;
+    transition: opacity .4s;
+  }
+  #quote-source { color: var(--sepia); font-size:.85rem; margin-top:12px; }
+  #quote-btns { display:flex; justify-content:center; gap:14px; margin-top:22px; flex-wrap:wrap; }
+
+  /* ── QUIZ ── */
+  #quiz-section { background: #1a0b02; }
+  #quiz-container {
+    background: var(--parchment); border: 2px solid #b89a60; padding: 32px;
+  }
+  #quiz-q {
+    font-family:'IM Fell English',serif; font-size:1.2rem; color:var(--ink);
+    margin-bottom:22px; line-height:1.5;
+  }
+  .quiz-options { display:grid; gap:10px; }
+  .quiz-opt {
+    background: var(--aged); border: 1px solid #b89a60; padding: 12px 16px;
+    cursor:pointer; font-size:.9rem; color:var(--ink);
+    transition: background .2s, border-color .2s;
+    text-align:left;
+  }
+  .quiz-opt:hover { background: #dece9e; border-color: var(--gold); }
+  .quiz-opt.correct { background:#c8e6c9; border-color:#388e3c; color:#1b5e20; }
+  .quiz-opt.wrong { background:#ffcdd2; border-color:#c62828; color:#7f0000; }
+  #quiz-feedback {
+    margin-top:16px; font-style:italic; color:var(--rust);
+    font-family:'IM Fell English',serif; font-size:1rem; min-height:1.4em;
+  }
+  #quiz-next {
+    margin-top:18px; display:none;
+  }
+  #quiz-score { color:var(--gold); font-family:'IM Fell English',serif; font-size:1rem; margin-bottom:14px; }
+
+  /* ── WORD MATCH ── */
+  #match-section { background: #120800; }
+  .match-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .match-col { display:flex; flex-direction:column; gap:10px; }
+  .match-card {
+    background: var(--aged); border:2px solid #b89a60; padding:12px 16px;
+    cursor:pointer; font-size:.85rem; color:var(--ink);
+    transition: background .2s, border-color .2s, transform .15s;
+    min-height:52px; display:flex; align-items:center; justify-content:center;
+    text-align:center; line-height:1.4;
+  }
+  .match-card:hover { background:#dece9e; transform:scale(1.02); }
+  .match-card.selected { border-color:var(--gold); background:#f0dfa0; box-shadow:0 0 8px rgba(200,150,42,.4); }
+  .match-card.matched { border-color:#388e3c; background:#c8e6c9; color:#1b5e20; pointer-events:none; }
+  .match-card.wrong-flash { border-color:#c62828; background:#ffcdd2; }
+  #match-status { margin-top:14px; color:var(--gold); font-family:'IM Fell English',serif; font-size:.95rem; }
+
+  /* ── FILL-IN MYSTERY ── */
+  #mystery-section { background: #1a0b02; }
+  .mystery-passage {
+    background: var(--parchment); border:2px solid #b89a60; padding:28px;
+    font-style:italic; font-size:.95rem; line-height:2;
+  }
+  .blank {
+    display:inline-block; border-bottom: 2px solid var(--sepia);
+    min-width:100px; text-align:center; cursor:pointer;
+    color:var(--rust); font-style:normal; font-weight:700;
+    padding: 0 4px; transition: background .2s;
+  }
+  .blank:hover { background: rgba(139,105,20,.1); }
+  .blank.filled { color:#388e3c; border-color:#388e3c; }
+  .blank.wrong { color:#c62828; border-color:#c62828; }
+  .word-bank {
+    display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;
+  }
+  .word-chip {
+    background: var(--aged); border:1px solid #b89a60; padding:7px 14px;
+    cursor:pointer; font-size:.85rem; color:var(--ink);
+    transition:background .2s, opacity .3s;
+  }
+  .word-chip:hover { background:#dece9e; }
+  .word-chip.used { opacity:.3; pointer-events:none; }
+  #mystery-feedback { margin-top:14px; color:var(--gold); font-family:'IM Fell English',serif; font-size:.95rem; }
+
+  /* ── LEADERBOARD / FINAL ── */
+  #final-section { background: radial-gradient(ellipse at center, #3d1e00, #1a0900); min-height:60vh; }
+  #final-card {
+    background: var(--parchment); border:3px double #b89a60;
+    padding:40px 36px; text-align:center; max-width:520px; margin:0 auto;
+  }
+  #final-card h2 { font-family:'IM Fell English',serif; font-size:2rem; color:var(--rust); }
+  #final-score-display { font-size:3.5rem; font-family:'IM Fell English',serif; color:var(--gold); margin:12px 0; }
+  #final-rank { font-style:italic; color:var(--sepia); margin-bottom:18px; font-size:1rem; }
+  #final-badges { font-size:2rem; letter-spacing:.3rem; margin:12px 0; }
+  #retry-btn { margin-top:22px; }
+
+  /* ── SHARED BUTTON ── */
+  .btn {
+    padding:11px 28px; background:transparent;
+    border:2px solid var(--gold); color:var(--gold);
+    font-family:'IM Fell English',serif; font-size:.95rem;
+    cursor:pointer; letter-spacing:.06em; text-transform:uppercase;
+    transition: background .2s, color .2s;
+  }
+  .btn:hover { background:var(--gold); color:var(--shadow); }
+  .btn-sm { padding:7px 18px; font-size:.82rem; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity:0; transform:translateY(24px); transition: opacity .6s, transform .6s; }
+  .reveal.in-view { opacity:1; transform:none; }
+
+  /* ── TOAST ── */
+  #toast {
+    position:fixed; bottom:30px; right:24px; z-index:200;
+    background:#2d1a07; border:1px solid var(--gold); color:var(--parchment);
+    padding:12px 20px; font-family:'IM Fell English',serif; font-size:.95rem;
+    opacity:0; transform:translateY(10px); pointer-events:none;
+    transition: opacity .3s, transform .3s;
+    max-width:280px; text-align:center;
+  }
+  #toast.show { opacity:1; transform:none; }
+
+  /* ── STARS ── */
+  .stars-bg {
+    position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  }
+  .star {
+    position:absolute; width:2px; height:2px; background:#fff;
+    border-radius:50%; animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle { 0%,100%{opacity:.2} 50%{opacity:1} }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--shadow); }
+  ::-webkit-scrollbar-thumb { background:var(--sepia); }
+
+  @media(max-width:600px){
+    .match-grid { grid-template-columns:1fr; }
+    #quote-box { padding:22px 18px; }
+    .mystery-passage { font-size:.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div id="progress-wrap">
+  <div id="progress-bar-bg"><div id="progress-bar"></div></div>
+  <div id="xp-display">✦ 0 XP</div>
+  <div id="badge-tray">
+    <span class="badge" id="b-scholar" title="Scholar">📜</span>
+    <span class="badge" id="b-detective" title="Detective">🔍</span>
+    <span class="badge" id="b-author" title="Author">🖋️</span>
+    <span class="badge" id="b-reformer" title="Reformer">⚖️</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="stars-bg" id="stars"></div>
+  <h1>The Poor<br><em>in Literature</em></h1>
+  <p class="sub">Victorian England · A Gamified Journey Through Poverty, Literature & Social Change</p>
+  <button class="btn-start" onclick="scrollToGame()">Begin Your Journey ↓</button>
+  <div class="fog-strip"></div>
+</section>
+
+<!-- CHAPTER OVERVIEW -->
+<section id="chapters-section" style="background:#1e0e03;">
+  <div class="section">
+    <div class="section-title reveal"><span class="icon">📖</span> Your Chapters</div>
+    <div class="chapter-grid reveal">
+      <div class="chapter-card unlocked" onclick="scrollTo('timeline-section')">
+        <span class="lock">📜</span>
+        <h3>I — The Rise of the Working Class</h3>
+        <p>Trace the timeline from rural migration to industrial slums. Earn XP for every discovery.</p>
+        <span class="xp-pill">+30 XP</span>
+      </div>
+      <div class="chapter-card unlocked" onclick="scrollTo('quote-section')">
+        <span class="lock">🖋️</span>
+        <h3>II — Voice of the Era</h3>
+        <p>Decode authentic Victorian quotes. Can you identify which author penned each passage?</p>
+        <span class="xp-pill">+25 XP</span>
+      </div>
+      <div class="chapter-card unlocked" onclick="scrollTo('quiz-section')">
+        <span class="lock">🔍</span>
+        <h3>III — The Examination</h3>
+        <p>Face 6 questions drawn from the novels and their real-world consequences.</p>
+        <span class="xp-pill">+60 XP</span>
+      </div>
+      <div class="chapter-card unlocked" onclick="scrollTo('match-section')">
+        <span class="lock">⚖️</span>
+        <h3>IV — Match the Reform</h3>
+        <p>Connect each novel to the legal change it inspired. The engine of empathy, made visible.</p>
+        <span class="xp-pill">+30 XP</span>
+      </div>
+      <div class="chapter-card unlocked" onclick="scrollTo('mystery-section')">
+        <span class="lock">🕯️</span>
+        <h3>V — The Missing Words</h3>
+        <p>Restore a corrupted Victorian passage by dropping the correct words back in place.</p>
+        <span class="xp-pill">+30 XP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline-section">
+  <div class="section">
+    <div class="section-title reveal"><span class="icon">📜</span> Chapter I — Timeline of Change</div>
+    <p class="reveal" style="color:#c8b490;margin-bottom:28px;font-style:italic;">Scroll to reveal each milestone. Each event you uncover earns XP.</p>
+    <div class="timeline">
+      <div class="t-item" data-xp="5">
+        <div class="t-dot"></div>
+        <div class="t-year">1837</div>
+        <div class="t-title" style="color:var(--parchment)">Queen Victoria Ascends the Throne</div>
+        <div class="t-desc">Marks the start of a 63-year reign. Thousands migrate from countryside to industrial cities, creating the new "working class."</div>
+      </div>
+      <div class="t-item" data-xp="5">
+        <div class="t-dot"></div>
+        <div class="t-year">1837</div>
+        <div class="t-title" style="color:var(--parchment)">Oliver Twist Published</div>
+        <div class="t-desc">Dickens serialises his brutal critique of the New Poor Law — workhouses, gruel, and a child named Oliver who dares to ask for more.</div>
+      </div>
+      <div class="t-item" data-xp="5">
+        <div class="t-dot"></div>
+        <div class="t-year">1847</div>
+        <div class="t-title" style="color:var(--parchment)">Ten Hours Act</div>
+        <div class="t-desc">Limits working hours for women and children in textile factories. Gaskell's depictions of factory life helped build public pressure for this law.</div>
+      </div>
+      <div class="t-item" data-xp="5">
+        <div class="t-dot"></div>
+        <div class="t-year">1848</div>
+        <div class="t-title" style="color:var(--parchment)">Mary Barton Published</div>
+        <div class="t-desc">Elizabeth Gaskell puts a face to Manchester's industrial poor — pale skin, stunted growth, and a father driven to radicalism by starvation-level wages.</div>
+      </div>
+      <div class="t-item" data-xp="5">
+        <div class="t-dot"></div>
+        <div class="t-year">1848</div>
+        <div class="t-title" style="color:var(--parchment)">Public Health Act</div>
+        <div class="t-desc">Direct response to the cholera-ridden slums Dickens described in Jacob's Island. Established local boards of health across England.</div>
+      </div>
+      <div class="t-item" data-xp="5">
+        <div class="t-dot"></div>
+        <div class="t-year">Legacy</div>
+        <div class="t-title" style="color:var(--parchment)">Literature as Social Force</div>
+        <div class="t-desc">Dickens and Gaskell proved that fiction could bridge factory owner and worker — giving the poor discernible features, personalities, and irreducible humanity.</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:10px;">
+      <span id="timeline-xp" style="color:var(--gold);font-family:'IM Fell English',serif;font-size:.95rem;"></span>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE GUESSER -->
+<section id="quote-section">
+  <div class="section">
+    <div class="section-title reveal"><span class="icon">🖋️</span> Chapter II — Voice of the Era</div>
+    <p class="reveal" style="color:#c8b490;margin-bottom:24px;font-style:italic;">Read each passage. Identify whether it belongs to <strong style="color:var(--gold)">Dickens</strong> or <strong style="color:var(--gold)">Gaskell</strong>. +5 XP per correct guess.</p>
+    <div id="quote-box" class="reveal">
+      <p id="quote-text">Loading…</p>
+      <p id="quote-source"></p>
+    </div>
+    <div id="quote-btns">
+      <button class="btn" onclick="guessQuote('Dickens')">Charles Dickens</button>
+      <button class="btn" onclick="guessQuote('Gaskell')">Elizabeth Gaskell</button>
+      <button class="btn btn-sm" onclick="nextQuote()" id="quote-next-btn" style="display:none;">Next Quote →</button>
+    </div>
+    <p id="quote-feedback" style="text-align:center;margin-top:14px;font-style:italic;color:var(--rust);font-family:'IM Fell English',serif;font-size:1rem;min-height:1.4em;"></p>
+    <p id="quote-progress" style="text-align:center;color:#a08050;font-size:.8rem;margin-top:6px;"></p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz-section">
+  <div class="section">
+    <div class="section-title reveal"><span class="icon">🔍</span> Chapter III — The Examination</div>
+    <div id="quiz-container" class="reveal">
+      <p id="quiz-score">Question 1 / 6</p>
+      <p id="quiz-q"></p>
+      <div class="quiz-options" id="quiz-opts"></div>
+      <p id="quiz-feedback"></p>
+      <button class="btn btn-sm" id="quiz-next" onclick="nextQuizQ()">Next Question →</button>
+    </div>
+  </div>
+</section>
+
+<!-- WORD MATCH -->
+<section id="match-section">
+  <div class="section">
+    <div class="section-title reveal"><span class="icon">⚖️</span> Chapter IV — Match the Reform</div>
+    <p class="reveal" style="color:#c8b490;margin-bottom:24px;font-style:italic;">Click a card on the left, then its matching card on the right. +10 XP per correct pair.</p>
+    <div class="match-grid reveal">
+      <div class="match-col" id="left-col"></div>
+      <div class="match-col" id="right-col"></div>
+    </div>
+    <p id="match-status"></p>
+  </div>
+</section>
+
+<!-- FILL-IN -->
+<section id="mystery-section">
+  <div class="section">
+    <div class="section-title reveal"><span class="icon">🕯️</span> Chapter V — The Missing Words</div>
+    <p class="reveal" style="color:#c8b490;margin-bottom:20px;font-style:italic;">A Victorian passage has had its key words removed by time. Drag the words from the word bank back into their rightful place.</p>
+    <div class="mystery-passage reveal" id="mystery-passage"></div>
+    <div class="word-bank reveal" id="word-bank"></div>
+    <p id="mystery-feedback"></p>
+  </div>
+</section>
+
+<!-- FINAL SCORE -->
+<section id="final-section">
+  <div class="section">
+    <div id="final-card" class="reveal">
+      <h2>Your Judgement</h2>
+      <div id="final-score-display">0 XP</div>
+      <p id="final-rank"></p>
+      <div id="final-badges"></div>
+      <p style="color:#5a3e1b;font-size:.85rem;line-height:1.6;margin-top:16px;">
+        Victorian literature didn't just document poverty — it <em>weaponised empathy</em>.
+        Dickens and Gaskell turned readers into reformers, one page at a time.
+      </p>
+      <button class="btn" id="retry-btn" onclick="resetAll()">Play Again</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+/* ─── STATE ─── */
+let xp = 0;
+const badges = { scholar:false, detective:false, author:false, reformer:false };
+function addXP(n, label='') {
+  xp += n;
+  document.getElementById('xp-display').textContent = `✦ ${xp} XP`;
+  const pct = Math.min((xp / 175) * 100, 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  if (label) toast(`+${n} XP — ${label}`);
+  checkBadges();
+}
+function checkBadges() {
+  if (xp >= 30 && !badges.scholar) { badges.scholar=true; earnBadge('b-scholar','📜 Scholar Unlocked!'); }
+  if (xp >= 60 && !badges.detective) { badges.detective=true; earnBadge('b-detective','🔍 Detective Unlocked!'); }
+  if (xp >= 100 && !badges.author) { badges.author=true; earnBadge('b-author','🖋️ Author Unlocked!'); }
+  if (xp >= 145 && !badges.reformer) { badges.reformer=true; earnBadge('b-reformer','⚖️ Reformer Unlocked!'); }
+}
+function earnBadge(id, msg) {
+  document.getElementById(id).classList.add('earned');
+  toast(msg);
+}
+
+/* ─── TOAST ─── */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ─── STARS ─── */
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div'); s.className='star';
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*4+'s'; s.style.animationDuration=(2+Math.random()*3)+'s';
+    c.appendChild(s);
+  }
+})();
+
+/* ─── SCROLL HELPERS ─── */
+function scrollTo(id) { document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+function scrollToGame() { scrollTo('chapters-section'); }
+
+/* ─── REVEAL ON SCROLL ─── */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in-view'); });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ─── TIMELINE REVEAL ─── */
+let timelineXPearned = 0;
+const tObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && !e.target.classList.contains('visible')) {
+      e.target.classList.add('visible');
+      const n = parseInt(e.target.dataset.xp||0);
+      if(n){ timelineXPearned+=n; addXP(n,'Timeline'); }
+      const sp=document.getElementById('timeline-xp');
+      if(sp) sp.textContent = timelineXPearned>=30 ? '✓ Chapter I Complete!' : `${timelineXPearned}/30 XP earned`;
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.t-item').forEach(el=>tObserver.observe(el));
+
+/* ─── QUOTE GUESSER ─── */
+const quotes = [
+  { text:"The bowls never wanted washing. The boys polished them with their spoons till they shone again; and when they had performed this operation, they would sit staring at the copper with such eager eyes, as if they could have devoured the very bricks of which it was composed.", author:"Dickens", source:"Oliver Twist, Ch. 2" },
+  { text:"He had never known what it was to have enough to eat. He was hungry when he went to bed at night; he was hungry when he rose in the morning.", author:"Dickens", source:"Oliver Twist — paraphrase" },
+  { text:"The cellar in which the Barton family lived was very similar to the cellars of most poor people of that day — damp, dark, and without proper ventilation.", author:"Gaskell", source:"Mary Barton, Ch. 2" },
+  { text:"She saw the pale, care-worn faces of the factory workers, their stunted frames a testament to years of toil, their hollow eyes speaking of hope deferred.", author:"Gaskell", source:"Mary Barton" },
+  { text:"There is a drowsy state, between sleeping and waking, when you dream more in five minutes with your eyes half open than you would in five nights with your eyes fully closed.", author:"Dickens", source:"Oliver Twist" },
+];
+let qIdx=0, quoteDone=[];
+function loadQuote(){
+  if(qIdx>=quotes.length){ document.getElementById('quote-feedback').textContent='✓ All quotes complete!'; document.getElementById('quote-btns').style.display='none'; return; }
+  const q=quotes[qIdx];
+  const el=document.getElementById('quote-text');
+  el.style.opacity=0;
+  setTimeout(()=>{ el.textContent=q.text; el.style.opacity=1; },250);
+  document.getElementById('quote-source').textContent='';
+  document.getElementById('quote-feedback').textContent='';
+  document.getElementById('quote-next-btn').style.display='none';
+  document.getElementById('quote-progress').textContent=`${qIdx+1} / ${quotes.length}`;
+  // re-enable buttons
+  document.querySelectorAll('#quote-btns .btn:not(#quote-next-btn)').forEach(b=>b.disabled=false);
+}
+function guessQuote(guess){
+  const q=quotes[qIdx];
+  const fb=document.getElementById('quote-feedback');
+  document.querySelectorAll('#quote-btns .btn:not(#quote-next-btn)').forEach(b=>b.disabled=true);
+  if(guess===q.author){
+    fb.textContent=`✓ Correct! That is indeed ${q.author}. — ${q.source}`; fb.style.color='#388e3c';
+    addXP(5,'Quote Identified');
+  } else {
+    fb.textContent=`✗ Not quite. This passage is by ${q.author}. — ${q.source}`; fb.style.color='var(--rust)';
+  }
+  document.getElementById('quote-next-btn').style.display='inline-block';
+}
+function nextQuote(){ qIdx++; loadQuote(); }
+loadQuote();
+
+/* ─── QUIZ ─── */
+const quizData = [
+  { q:"What does Oliver Twist primarily critique?", opts:["The Ten Hours Act","The New Poor Law","Free trade policies","The Corn Laws"], ans:1, exp:"Dickens wrote Oliver Twist as a direct attack on the 1834 New Poor Law and its inhumane workhouse system." },
+  { q:"Which location in Oliver Twist symbolised the rot beneath Britain's imperial glory?", opts:["Whitechapel","Newgate Prison","Jacob's Island","Seven Dials"], ans:2, exp:"Jacob's Island — a sewage-soaked slum in Bermondsey — shocked readers and later inspired the Public Health Act (1848)." },
+  { q:"What is the Barton family's living situation in Mary Barton?", opts:["A crowded tenement","A cellar — damp, dark, unventilated","A condemned church","A riverside warehouse"], ans:1, exp:"Gaskell places the Bartons in a cellar, a common dwelling for Manchester's factory poor, where typhus and malnutrition were rife." },
+  { q:"The Ten Hours Act (1847) limited working hours for whom?", opts:["All industrial workers","Men over 18 only","Women and children in textile factories","Miners and dockers"], ans:2, exp:"The Act specifically targeted women and children in textile mills — Gaskell's depictions directly shaped public opinion that supported it." },
+  { q:"Before Dickens and Gaskell, how were the poor generally viewed by society?", opts:["As political allies","As numbers to be managed, not people","As natural leaders of reform","As a threat to the monarchy"], ans:1, exp:"Both authors are credited with humanising the poor — giving them names, faces, and moral lives rather than treating them as statistics." },
+  { q:"Which legal act was most directly linked to the public-health crisis depicted in Oliver Twist?", opts:["Factory Act 1833","Ten Hours Act 1847","Public Health Act 1848","Mines Act 1842"], ans:2, exp:"The Public Health Act of 1848 established boards of health specifically to address conditions like those Dickens described in Jacob's Island." },
+];
+let qzIdx=0, qzScore=0, qzDone=false;
+function loadQuizQ(){
+  if(qzIdx>=quizData.length){ showQuizEnd(); return; }
+  const q=quizData[qzIdx];
+  document.getElementById('quiz-score').textContent=`Question ${qzIdx+1} / ${quizData.length} — Score: ${qzScore}`;
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-feedback').textContent='';
+  document.getElementById('quiz-next').style.display='none';
+  const opts=document.getElementById('quiz-opts'); opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='quiz-opt'; b.textContent=o;
+    b.onclick=()=>answerQuiz(i,b); opts.appendChild(b);
+  });
+}
+function answerQuiz(i,btn){
+  const q=quizData[qzIdx];
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('quiz-feedback');
+  if(i===q.ans){
+    btn.classList.add('correct'); fb.textContent=`✓ Correct! ${q.exp}`; fb.style.color='#388e3c';
+    qzScore++; addXP(10,'Quiz Answer');
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct');
+    fb.textContent=`✗ ${q.exp}`; fb.style.color='var(--rust)';
+    addXP(2,'Quiz Attempt');
+  }
+  document.getElementById('quiz-next').style.display='inline-block';
+}
+function nextQuizQ(){ qzIdx++; loadQuizQ(); }
+function showQuizEnd(){
+  const c=document.getElementById('quiz-container');
+  c.innerHTML=`<p style="font-family:'IM Fell English',serif;font-size:1.4rem;color:var(--gold);text-align:center;">Chapter III Complete!</p>
+  <p style="text-align:center;color:var(--ink);margin-top:10px;font-size:1rem;">You scored <strong>${qzScore}</strong> out of ${quizData.length}.</p>
+  <p style="text-align:center;margin-top:8px;color:var(--sepia);font-style:italic;font-size:.9rem;">${qzScore>=5?"A formidable Victorian scholar.":qzScore>=3?"A promising student of the age.":"Study harder — the factory inspector awaits."}</p>`;
+}
+loadQuizQ();
+
+/* ─── WORD MATCH ─── */
+const matchPairs = [
+  { left:"Oliver Twist (1837)", right:"Public Health Act (1848)" },
+  { left:"Mary Barton (1848)", right:"Ten Hours Act (1847)" },
+  { left:"Jacob's Island scene", right:"Sanitation reform" },
+  { left:"Barton family in cellar", right:"Factory worker conditions" },
+  { left:"New Poor Law critique", right:"Workhouse system exposed" },
+  { left:"Bridging class divide", right:"Empathy over statistics" },
+];
+let selLeft=null, selRight=null, matchedCount=0;
+function buildMatch(){
+  const lc=document.getElementById('left-col'), rc=document.getElementById('right-col');
+  const shuffled=[...matchPairs].sort(()=>Math.random()-.5);
+  const rights=[...matchPairs.map(p=>p.right)].sort(()=>Math.random()-.5);
+  shuffled.forEach((p,i)=>{
+    const l=document.createElement('div'); l.className='match-card'; l.textContent=p.left;
+    l.dataset.val=p.left; l.dataset.side='left'; l.onclick=()=>clickMatch(l,'left');
+    lc.appendChild(l);
+  });
+  rights.forEach(r=>{
+    const rc2=document.createElement('div'); rc2.className='match-card'; rc2.textContent=r;
+    rc2.dataset.val=r; rc2.dataset.side='right'; rc2.onclick=()=>clickMatch(rc2,'right');
+    document.getElementById('right-col').appendChild(rc2);
+  });
+}
+function clickMatch(el, side){
+  if(el.classList.contains('matched')) return;
+  if(side==='left'){
+    if(selLeft) selLeft.classList.remove('selected');
+    selLeft=el; el.classList.add('selected');
+  } else {
+    if(selRight) selRight.classList.remove('selected');
+    selRight=el; el.classList.add('selected');
+  }
+  if(selLeft && selRight) checkMatch();
+}
+function checkMatch(){
+  const pair=matchPairs.find(p=>p.left===selLeft.dataset.val);
+  if(pair && pair.right===selRight.dataset.val){
+    selLeft.classList.replace('selected','matched');
+    selRight.classList.replace('selected','matched');
+    addXP(10,'Match Found');
+    matchedCount++;
+    if(matchedCount===matchPairs.length){ document.getElementById('match-status').textContent='✓ All pairs matched! Chapter IV Complete.'; }
+    else document.getElementById('match-status').textContent=`${matchedCount}/${matchPairs.length} pairs matched`;
+  } else {
+    selLeft.classList.add('wrong-flash'); selRight.classList.add('wrong-flash');
+    setTimeout(()=>{ selLeft.classList.remove('selected','wrong-flash'); selRight.classList.remove('selected','wrong-flash'); },600);
+  }
+  selLeft=null; selRight=null;
+}
+buildMatch();
+
+/* ─── FILL-IN ─── */
+const passage = [
+  { type:'text', text:'The ' },
+  { type:'blank', word:'bowls', id:'b1' },
+  { type:'text', text:' never wanted washing. The boys polished them with their ' },
+  { type:'blank', word:'spoons', id:'b2' },
+  { type:'text', text:' till they shone again; and when they had performed this operation, they would sit staring at the ' },
+  { type:'blank', word:'copper', id:'b3' },
+  { type:'text', text:' with such eager ' },
+  { type:'blank', word:'eyes', id:'b4' },
+  { type:'text', text:', as if they could have devoured the very bricks of which it was composed. — Dickens, ' },
+  { type:'blank', word:'Oliver Twist', id:'b5' },
+];
+const wordBank = ['bowls','spoons','copper','eyes','Oliver Twist','hunger','stone','hands','iron','window'];
+let selWord=null, blanks={};
+function buildMystery(){
+  const p=document.getElementById('mystery-passage'); p.innerHTML='';
+  passage.forEach(tok=>{
+    if(tok.type==='text'){ p.appendChild(document.createTextNode(tok.text)); }
+    else {
+      const sp=document.createElement('span'); sp.className='blank'; sp.id=tok.id;
+      sp.textContent='_____'; sp.dataset.answer=tok.word;
+      sp.onclick=()=>fillBlank(sp);
+      blanks[tok.id]=sp; p.appendChild(sp);
+    }
+  });
+  const wb=document.getElementById('word-bank'); wb.innerHTML='';
+  [...wordBank].sort(()=>Math.random()-.5).forEach(w=>{
+    const ch=document.createElement('span'); ch.className='word-chip'; ch.textContent=w;
+    ch.onclick=()=>selectWord(ch,w); wb.appendChild(ch);
+  });
+}
+function selectWord(el,w){
+  document.querySelectorAll('.word-chip').forEach(c=>c.style.background='');
+  selWord=w; el.style.background='#f0dfa0';
+  // auto-fill next empty blank
+  const empty=Object.values(blanks).find(b=>b.textContent==='_____');
+  if(empty) fillBlank(empty);
+}
+function fillBlank(sp){
+  if(!selWord) return;
+  if(sp.textContent!=='_____' && sp.textContent!==selWord) return;
+  sp.textContent=selWord;
+  if(selWord===sp.dataset.answer){ sp.classList.add('filled'); sp.classList.remove('wrong'); addXP(6,'Word Placed'); }
+  else { sp.classList.add('wrong'); sp.classList.remove('filled'); }
+  // mark chip used if correct
+  if(selWord===sp.dataset.answer){
+    document.querySelectorAll('.word-chip').forEach(c=>{ if(c.textContent===selWord) c.classList.add('used'); });
+  }
+  selWord=null;
+  document.querySelectorAll('.word-chip').forEach(c=>c.style.background='');
+  const done=Object.values(blanks).every(b=>b.classList.contains('filled'));
+  if(done){ document.getElementById('mystery-feedback').textContent='✓ Passage restored! Chapter V Complete.'; addXP(0,''); }
+}
+buildMystery();
+
+/* ─── FINAL SCORE ─── */
+const finalObserver = new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){ showFinal(); finalObserver.disconnect(); }
+},{threshold:.3});
+finalObserver.observe(document.getElementById('final-section'));
+function showFinal(){
+  document.getElementById('final-score-display').textContent=`${xp} XP`;
+  const ranks=[
+    [175,'Victorian Champion 🏆'],
+    [120,'Social Reformer ⚖️'],
+    [70,'Aspiring Writer 🖋️'],
+    [0,'Apprentice Reader 📖'],
+  ];
+  const rank=ranks.find(r=>xp>=r[0]);
+  document.getElementById('final-rank').textContent=rank[1];
+  const eb=Object.entries(badges).filter(([,v])=>v).map(([k])=>({ scholar:'📜',detective:'🔍',author:'🖋️',reformer:'⚖️' }[k]));
+  document.getElementById('final-badges').textContent=eb.join(' ');
+}
+
+/* ─── RESET ─── */
+function resetAll(){ location.reload(); }
+</script>
+</body>
+</html>
